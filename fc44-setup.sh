@@ -9,13 +9,24 @@
 
 DNF5_CONF="/etc/dnf5/dnf5.conf"
 
+# Create the directory and file if they don't exist
+if [ ! -d "/etc/dnf5" ]; then
+    echo "Creating /etc/dnf5 directory..."
+    sudo mkdir -p /etc/dnf5
+fi
+
+if [ ! -f "$DNF5_CONF" ]; then
+    echo "Creating $DNF5_CONF..."
+    sudo touch "$DNF5_CONF"
+fi
+
 echo "Before configuration:"
 cat "$DNF5_CONF"
 
 echo "Configuring $DNF5_CONF..."
-grep -qxF "fastestmirror=True"        "$DNF5_CONF" || echo "fastestmirror=True"        >> "$DNF5_CONF"
-grep -qxF "max_parallel_downloads=10" "$DNF5_CONF" || echo "max_parallel_downloads=10" >> "$DNF5_CONF"
-grep -qxF "defaultyes=True"           "$DNF5_CONF" || echo "defaultyes=True"           >> "$DNF5_CONF"
+grep -qxF "fastestmirror=True"        "$DNF5_CONF" || echo "fastestmirror=True"        | sudo tee -a "$DNF5_CONF" > /dev/null
+grep -qxF "max_parallel_downloads=10" "$DNF5_CONF" || echo "max_parallel_downloads=10" | sudo tee -a "$DNF5_CONF" > /dev/null
+grep -qxF "defaultyes=True"           "$DNF5_CONF" || echo "defaultyes=True"           | sudo tee -a "$DNF5_CONF" > /dev/null
 
 echo "After configuration:"
 cat "$DNF5_CONF"
@@ -25,12 +36,21 @@ sudo dnf install -y \
     https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
     https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
 
-# --- Core group update ---
-sudo dnf groupupdate core -y
+# --- Multimedia codecs & GStreamer plugins ---
+# @multimedia and sound-and-video groups are DNF4-only and not recognized by DNF5.
+# Install the equivalent packages individually instead.
+sudo dnf install -y --setopt="install_weak_deps=False" \
+    --exclude=PackageKit-gstreamer-plugin \
+    gstreamer1-plugins-good \
+    gstreamer1-plugins-bad-free \
+    gstreamer1-plugins-bad-freeworld \
+    gstreamer1-plugins-ugly \
+    gstreamer1-plugins-ugly-free \
+    gstreamer1-plugin-openh264 \
+    gstreamer1-plugin-libav
 
-# --- Multimedia & sound (RPM Fusion recommended steps) ---
-sudo dnf groupupdate multimedia --setop="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin -y
-sudo dnf groupupdate sound-and-video -y
+# --- Swap ffmpeg-free for the fuller RPM Fusion build ---
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing -y
 
 # --- Full system update ---
 sudo dnf update -y

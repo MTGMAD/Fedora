@@ -76,8 +76,9 @@ Do whatever you want with it. Have fun. Break things. Fix them. Ship it. 🚀
 
 <div align="center">
 
-*Built with love for the Fedora community.*
+*Built for the Fedora community.*
 
 <img src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Fedora_logo.svg" alt="Fedora" width="40"/>
 
 </div>
+

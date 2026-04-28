@@ -1,29 +1,24 @@
 #!/bin/bash
 
 # ============================================================
-# Fedora 44 Post-Install Setup Script
-# Updated from fc44-setup.sh (originally written for Fedora 36)
+# Fedora 44 Post-Install Setup Script (F44 Only)
 # ============================================================
 
-# --- DNF / DNF5 Configuration ---
-# Fedora 41+ uses DNF5 by default. We write to both config locations
-# so the settings apply regardless of which one is active.
+# --- DNF5 Configuration ---
+# Fedora 44 uses DNF5 exclusively. Only /etc/dnf5/dnf5.conf is relevant.
 
-echo "Before appending the file"
-cat /etc/dnf/dnf.conf
+DNF5_CONF="/etc/dnf5/dnf5.conf"
 
-for CONF in /etc/dnf/dnf.conf /etc/dnf5/dnf5.conf; do
-    if [ -f "$CONF" ]; then
-        echo "Configuring $CONF..."
-        # Avoid duplicate entries
-        grep -qxF "fastestmirror=True"        "$CONF" || echo "fastestmirror=True"        >> "$CONF"
-        grep -qxF "max_parallel_downloads=10" "$CONF" || echo "max_parallel_downloads=10" >> "$CONF"
-        grep -qxF "defaultyes=True"           "$CONF" || echo "defaultyes=True"           >> "$CONF"
-    fi
-done
+echo "Before configuration:"
+cat "$DNF5_CONF"
 
-echo "After appending the file"
-cat /etc/dnf/dnf.conf
+echo "Configuring $DNF5_CONF..."
+grep -qxF "fastestmirror=True"        "$DNF5_CONF" || echo "fastestmirror=True"        >> "$DNF5_CONF"
+grep -qxF "max_parallel_downloads=10" "$DNF5_CONF" || echo "max_parallel_downloads=10" >> "$DNF5_CONF"
+grep -qxF "defaultyes=True"           "$DNF5_CONF" || echo "defaultyes=True"           >> "$DNF5_CONF"
+
+echo "After configuration:"
+cat "$DNF5_CONF"
 
 # --- RPM Fusion (free + nonfree) ---
 sudo dnf install -y \
@@ -62,10 +57,9 @@ flatpak install flathub -y \
     com.github.tchx84.Flatseal \
     org.videolan.VLC
 
-# --- Add fastfetch to current user's .bashrc (login shells) ---
-# Uses $HOME instead of a hardcoded username
+# --- Add fastfetch to current user's .bashrc ---
 BASHRC="$HOME/.bashrc"
-echo "FILE APPENDING COMPLETE"
+echo "Configuring .bashrc..."
 
 if ! grep -qxF "fastfetch" "$BASHRC"; then
     echo "fastfetch" >> "$BASHRC"
